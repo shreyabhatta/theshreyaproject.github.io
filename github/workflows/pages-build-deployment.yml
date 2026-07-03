@@ -1,0 +1,58 @@
+name: pages-build-deployment
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'  # change if needed
+
+      - name: Install dependencies
+        run: |
+          npm ci
+
+      - name: Build
+        run: |
+          npm run build    # <-- change to your project's build command
+        # If your project builds to a different directory, update the path below.
+
+      - name: Inspect build output (debug)
+        run: |
+          echo "Current directory: $(pwd)"
+          echo "Listing repository root:"
+          ls -la
+          echo "Listing build output folder contents:"
+          if [ -d "./build" ]; then
+            du -sh ./build || true
+            ls -la ./build || true
+            find ./build -maxdepth 3 -type f | sed -n '1,200p'
+          else
+            echo "ERROR: ./build folder not found. Ensure your build command outputs to ./build"
+            exit 1
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v3
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v2
+        with:
+          path: ./build    # <-- set this to the folder your build produced (e.g., build, dist, public)
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v1
