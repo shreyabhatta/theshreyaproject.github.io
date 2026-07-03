@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordQuest — 100 Days of Words</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  --ink: #1B2027;
+  --ink-soft: #242B36;
+  --ink-softer: #2C3442;
+  --paper: #F3ECDD;
+  --paper-dim: #E9E0CB;
+  --line: rgba(243,236,221,0.10);
+  --line-strong: rgba(243,236,221,0.20);
+  --text: #F1ECDF;
+  --text-muted: #9AA3B2;
+  --text-on-paper: #2B2620;
+  --text-on-paper-muted: #6B6151;
+  --gold: #C9A24B;
+  --gold-soft: rgba(201,162,75,0.18);
+  --english: #6C8EE8;
+  --hindi: #E0913C;
+  --bengali: #3FAE9C;
+  --german: #D45B4F;
+  --radius: 16px;
+  font-family: 'Inter', sans-serif;
+  background: var(--ink);
+  color: var(--text);
+  min-height: 100vh;
+  width: 100%;
+  padding: 28px 18px 60px;
+}
+.lex-mono { font-family: 'JetBrains Mono', monospace; }
+.lex-serif { font-family: 'Fraunces', serif; }
+
+.lex-wrap { max-width: 860px; margin: 0 auto; }
+
+.lex-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--line-strong); padding-bottom: 20px;
+}
+.lex-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 30px; letter-spacing: -0.01em; margin: 0; }
+.lex-subtitle { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; }
+.lex-daybadge { text-align: right; }
+.lex-daybadge .num { font-family: 'Fraunces', serif; font-size: 26px; color: var(--gold); font-weight: 600; }
+.lex-daybadge .lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+.lex-streak { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.lex-streak b { color: var(--gold); }
+
+.lex-nav { display: flex; gap: 4px; margin-bottom: 26px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.lex-navbtn {
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
+  background: none; border: none; color: var(--text-muted); padding: 12px 16px; cursor: pointer;
+  border-bottom: 2px solid transparent; transition: color .15s, border-color .15s;
+}
+.lex-navbtn:hover { color: var(--text); }
+.lex-navbtn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.lex-langsection { margin-bottom: 34px; }
+.lex-langhead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.lex-langdot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.lex-langname { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 600; }
+.lex-langcount { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-left: auto; }
+
+.lex-card {
+  position: relative; background: var(--paper); color: var(--text-on-paper);
+  border-radius: var(--radius); padding: 20px 22px 18px; margin-bottom: 12px;
+  border-left: 4px solid var(--gold); overflow: hidden;
+}
+.lex-card .word { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 600; display: inline; }
+.lex-card .pron { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-style: italic; color: var(--text-on-paper-muted); margin-left: 10px; }
+.lex-card .meaning { font-size: 14.5px; margin-top: 8px; line-height: 1.5; }
+.lex-card .example { margin-top: 10px; padding-left: 12px; border-left: 2px solid var(--gold-soft); font-size: 13.5px; line-height: 1.55; font-style: italic; color: var(--text-on-paper); }
+.lex-card .translation { font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 11.5px; color: var(--text-on-paper-muted); margin-top: 4px; }
+.lex-card .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.lex-btn {
+  font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 600; padding: 9px 14px;
+  border-radius: 999px; cursor: pointer; border: 1px solid var(--text-on-paper); background: transparent;
+  color: var(--text-on-paper); transition: transform .1s, opacity .1s;
+}
+.lex-btn:hover { opacity: .7; }
+.lex-btn:active { transform: scale(0.97); }
+.lex-btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.lex-stamp {
+  position: absolute; top: 14px; right: 16px; font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px;
+  border-radius: 999px; border: 1.5px solid #7A5A16; color: #7A5A16; background: var(--gold-soft);
+  transform: rotate(3deg);
+}
+
+.lex-filters { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.lex-select, .lex-search {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--ink-soft); color: var(--text);
+  border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 12px; outline: none;
+}
+.lex-search { flex: 1; min-width: 140px; }
+.lex-select:focus, .lex-search:focus { border-color: var(--gold); }
+.lex-row {
+  display: flex; align-items: center; gap: 12px; background: var(--ink-soft); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+}
+.lex-row .tag { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.lex-row .w { font-family: 'Fraunces', serif; font-weight: 600; font-size: 15px; min-width: 130px; }
+.lex-row .m { font-size: 12.5px; color: var(--text-muted); flex: 1; }
+.lex-empty { text-align: center; padding: 50px 20px; color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+.lex-empty .big { font-family: 'Fraunces', serif; font-size: 20px; color: var(--text); margin-bottom: 8px; }
+
+.lex-fcbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+.lex-fccount { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); }
+.lex-fcstage { display: flex; justify-content: center; padding: 10px 0 24px; }
+.lex-flashcard { width: 100%; max-width: 440px; min-height: 260px; cursor: pointer; position: relative; perspective: 1200px; }
+.lex-flashcard-inner { position: relative; width: 100%; height: 100%; min-height: 260px; transition: transform .5s; transform-style: preserve-3d; }
+.lex-flashcard.flipped .lex-flashcard-inner { transform: rotateY(180deg); }
+.lex-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+.lex-face.front { background: var(--ink-soft); border: 1px solid var(--line-strong); }
+.lex-face.front .word { font-family: 'Fraunces', serif; font-size: 34px; font-weight: 600; }
+.lex-face.front .pron { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-muted); margin-top: 10px; font-style: italic; }
+.lex-face.front .tap { position: absolute; bottom: 18px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.lex-face.back { background: var(--paper); color: var(--text-on-paper); transform: rotateY(180deg); }
+.lex-face.back .meaning { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+.lex-face.back .example { font-size: 14px; font-style: italic; line-height: 1.5; }
+.lex-face.back .translation { font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 11.5px; color: var(--text-on-paper-muted); margin-top: 6px; }
+.lex-fcactions { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
+.lex-navrow { display: flex; justify-content: center; gap: 16px; margin-top: 10px; }
+.lex-navrow button { background: none; border: none; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; cursor: pointer; }
+.lex-navrow button:hover { color: var(--gold); }
+
+.lex-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 30px; }
+.lex-stat { background: var(--ink-soft); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.lex-stat .n { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600; color: var(--gold); }
+.lex-stat .l { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+.lex-stat .sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+.lex-langbreak { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 10px; margin-bottom: 30px; }
+.lex-langbreak .card { background: var(--ink-soft); border-radius: 12px; padding: 12px 14px; border-left: 3px solid; }
+.lex-langbreak .card .name { font-family: 'Fraunces', serif; font-size: 14px; font-weight: 600; }
+.lex-langbreak .card .nums { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+.lex-journeytitle { font-family: 'Fraunces', serif; font-size: 16px; margin-bottom: 4px; }
+.lex-journeysub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
+.lex-grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 6px; margin-bottom: 30px; }
+.lex-dot { aspect-ratio: 1; border-radius: 3px; background: var(--ink-softer); border: 1px solid var(--line); }
+.lex-dot.done { background: var(--gold); border-color: var(--gold); }
+.lex-dot.missed { background: transparent; border: 1px dashed var(--text-muted); }
+.lex-dot.today { border: 1.5px solid var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+.lex-dot.future { opacity: 0.4; }
+
+.lex-reset { text-align: center; margin-top: 10px; }
+.lex-reset button { background: none; border: none; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; cursor: pointer; text-decoration: underline; opacity: 0.6; }
+.lex-reset button:hover { opacity: 1; }
+
+.lex-loading { text-align: center; padding: 80px 20px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+@media (max-width: 480px) {
+  .lex-title { font-size: 24px; }
+  .lex-grid { grid-template-columns: repeat(10, 1fr); }
+  .lex-card .word { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="lex-wrap" id="lexApp">
+  <div class="lex-loading">Opening your lexicon…</div>
+</div>
+
+<script>
+(function(){
+
+const LANGS = {
+  en: { label: "English", color: "var(--english)" },
+  hi: { label: "Hindi", color: "var(--hindi)" },
+  bn: { label: "Bengali", color: "var(--bengali)" },
+  de: { label: "German", color: "var(--german)" }
+};
+
+const BANKS = {
+en: [
+{w:"Ephemeral",p:"ih-FEM-er-uhl",m:"Lasting for a very short time",e:"Fame in this industry can be ephemeral, gone within a season."},
+{w:"Ubiquitous",p:"yoo-BIK-wi-tuhs",m:"Present or seeming to be present everywhere at once",e:"Smartphones have become ubiquitous in modern life."},
+{w:"Serendipity",p:"ser-uhn-DIP-i-tee",m:"A pleasant surprise found by chance",e:"Meeting my co-founder at that conference was pure serendipity."},
+{w:"Pragmatic",p:"prag-MAT-ik",m:"Dealing with things sensibly and realistically",e:"She took a pragmatic approach to fixing the budget."},
+{w:"Ambiguous",p:"am-BIG-yoo-uhs",m:"Open to more than one interpretation",e:"The contract's wording was ambiguous and caused confusion."},
+{w:"Meticulous",p:"muh-TIK-yuh-luhs",m:"Showing great attention to detail",e:"He kept meticulous notes throughout the experiment."},
+{w:"Resilient",p:"ri-ZIL-yuhnt",m:"Able to recover quickly from difficulty",e:"The startup remained resilient despite three failed launches."},
+{w:"Candid",p:"KAN-did",m:"Truthful and straightforward; frank",e:"I appreciated her candid feedback on my presentation."},
+{w:"Eloquent",p:"EL-uh-kwuhnt",m:"Fluent and persuasive in speaking or writing",e:"His eloquent speech moved the entire room."},
+{w:"Tangible",p:"TAN-juh-buhl",m:"Able to be touched or clearly real",e:"We need a tangible plan, not just vague promises."},
+{w:"Nostalgia",p:"no-STAL-juh",m:"A sentimental longing for the past",e:"The old song filled her with nostalgia."},
+{w:"Paradox",p:"PAR-uh-doks",m:"A statement that contradicts itself yet may be true",e:"It's a paradox that the busiest people often have the most free time."},
+{w:"Austere",p:"aw-STEER",m:"Severe or plain in appearance; strict",e:"The monastery had an austere, minimalist interior."},
+{w:"Benevolent",p:"buh-NEV-uh-luhnt",m:"Kind and generous",e:"The benevolent donor funded the entire scholarship program."},
+{w:"Cynical",p:"SIN-i-kuhl",m:"Distrustful of people's sincerity or motives",e:"He grew cynical after years of broken promises."},
+{w:"Diligent",p:"DIL-i-juhnt",m:"Showing careful and persistent effort",e:"She was diligent about reviewing every line of code."},
+{w:"Empirical",p:"em-PIR-i-kuhl",m:"Based on observation or experiment, not theory",e:"The claim needs empirical evidence before we trust it."},
+{w:"Facetious",p:"fuh-SEE-shuhs",m:"Treating serious matters with inappropriate humor",e:"His facetious remark annoyed the entire committee."},
+{w:"Gregarious",p:"gri-GAIR-ee-uhs",m:"Sociable and fond of company",e:"Her gregarious nature made her the life of every party."},
+{w:"Hypothetical",p:"hy-puh-THET-i-kuhl",m:"Based on a suggested idea, not proven fact",e:"Let's consider a hypothetical scenario before deciding."},
+{w:"Impeccable",p:"im-PEK-uh-buhl",m:"Flawless; without fault",e:"His impeccable timing saved the whole presentation."},
+{w:"Juxtapose",p:"JUHK-stuh-poz",m:"To place side by side for contrast",e:"The exhibit juxtaposes old photographs with modern ones."},
+{w:"Lucid",p:"LOO-sid",m:"Clear and easy to understand",e:"Her lucid explanation made the complex model easy to grasp."},
+{w:"Mundane",p:"muhn-DAYN",m:"Lacking excitement; ordinary",e:"Even mundane tasks felt satisfying after the promotion."},
+{w:"Nuance",p:"NOO-ahns",m:"A subtle difference in meaning or tone",e:"Good writers capture nuance that others miss."},
+{w:"Obsolete",p:"ob-suh-LEET",m:"No longer in use; outdated",e:"That software became obsolete after the new update."},
+{w:"Pertinent",p:"PUR-tn-uhnt",m:"Relevant to the matter at hand",e:"Please keep your questions pertinent to today's topic."},
+{w:"Quintessential",p:"kwin-tuh-SEN-shuhl",m:"Representing the most perfect example of something",e:"Paris is the quintessential romantic city."},
+{w:"Rhetoric",p:"RET-uh-rik",m:"The art of effective or persuasive speaking",e:"The politician's rhetoric was powerful but light on substance."},
+{w:"Scrupulous",p:"SKROO-pyuh-luhs",m:"Extremely careful about doing things correctly",e:"She was scrupulous about citing every source."},
+{w:"Tenacious",p:"tuh-NAY-shuhs",m:"Persistent in holding to something",e:"His tenacious pursuit of the goal finally paid off."},
+{w:"Vindicate",p:"VIN-di-kayt",m:"To clear from blame or justify",e:"The test results vindicated her original theory."},
+{w:"Wistful",p:"WIST-fuhl",m:"Full of yearning or melancholy longing",e:"He gave a wistful smile, remembering his hometown."},
+{w:"Zealous",p:"ZEL-uhs",m:"Filled with great energy for a cause",e:"The zealous volunteers worked through the night."},
+{w:"Ambivalent",p:"am-BIV-uh-luhnt",m:"Having mixed feelings about something",e:"I feel ambivalent about switching jobs right now."},
+{w:"Conundrum",p:"kuh-NUHN-druhm",m:"A confusing or difficult problem",e:"Choosing between the two offers was a real conundrum."},
+{w:"Discern",p:"dih-SURN",m:"To perceive or recognize something clearly",e:"It's hard to discern truth from rumor online."},
+{w:"Enigma",p:"uh-NIG-muh",m:"Something mysterious or puzzling",e:"His sudden resignation remains an enigma to the team."},
+{w:"Frivolous",p:"FRIV-uh-luhs",m:"Not having any serious purpose",e:"She dismissed the complaint as frivolous."},
+{w:"Insidious",p:"in-SID-ee-uhs",m:"Proceeding in a gradual, harmful way",e:"Burnout is insidious; it creeps up before you notice."},
+{w:"Aloof",p:"uh-LOOF",m:"Distant or reserved in manner",e:"She remained aloof during the meeting, offering no opinions."},
+{w:"Adversity",p:"ad-VER-si-tee",m:"Difficulty or misfortune",e:"He grew stronger through years of adversity."},
+{w:"Arbitrary",p:"AR-bi-trer-ee",m:"Based on random choice, not reason",e:"The rule felt arbitrary and unfair."},
+{w:"Articulate",p:"ar-TIK-yuh-lit",m:"Able to express ideas clearly",e:"She gave an articulate defense of her thesis."},
+{w:"Assertive",p:"uh-SUR-tiv",m:"Confident and direct in stating views",e:"Being assertive helped him negotiate a better offer."},
+{w:"Coherent",p:"koh-HEER-uhnt",m:"Logical and consistent",e:"His argument was coherent from start to finish."},
+{w:"Complacent",p:"kuhm-PLAY-suhnt",m:"Self-satisfied and unaware of danger",e:"Success made the team complacent."},
+{w:"Comprehensive",p:"kom-pri-HEN-siv",m:"Complete and including everything",e:"The report offers a comprehensive review of the market."},
+{w:"Contentious",p:"kuhn-TEN-shuhs",m:"Likely to cause disagreement",e:"Pricing remained a contentious topic in the meeting."},
+{w:"Credible",p:"KRED-uh-buhl",m:"Able to be believed",e:"Her testimony was credible and detailed."},
+{w:"Deference",p:"DEF-er-uhns",m:"Respectful submission to another's wishes",e:"He spoke with deference to the elders."},
+{w:"Deft",p:"deft",m:"Skillful and quick in movement",e:"With a deft touch, she fixed the bug in minutes."},
+{w:"Deprecate",p:"DEP-ri-kayt",m:"To express disapproval of; phase out",e:"The old method is now deprecated in favor of a faster one."},
+{w:"Discretion",p:"dih-SKRESH-uhn",m:"The freedom to decide, or careful judgment",e:"Use your discretion when sharing this information."},
+{w:"Disparate",p:"DIS-per-it",m:"Fundamentally different, unrelated",e:"The team merged two disparate systems into one."},
+{w:"Elicit",p:"ih-LIS-it",m:"To draw out a response",e:"The question was designed to elicit honest feedback."},
+{w:"Emulate",p:"EM-yuh-layt",m:"To imitate in order to match or exceed",e:"New hires were encouraged to emulate the top performer."},
+{w:"Fastidious",p:"fa-STID-ee-uhs",m:"Very attentive to detail and accuracy",e:"He was fastidious about formatting his code."},
+{w:"Fortuitous",p:"for-TOO-i-tuhs",m:"Happening by lucky chance",e:"Their meeting was entirely fortuitous."},
+{w:"Galvanize",p:"GAL-vuh-nyz",m:"To shock or excite into action",e:"The speech galvanized the entire team."},
+{w:"Genuine",p:"JEN-yoo-in",m:"Truly what it is said to be; sincere",e:"Her gratitude felt genuine, not rehearsed."},
+{w:"Idiosyncratic",p:"id-ee-oh-sin-KRAT-ik",m:"Peculiar to an individual",e:"He has an idiosyncratic way of debugging code."},
+{w:"Immutable",p:"ih-MYOO-tuh-buhl",m:"Unchanging over time",e:"In functional programming, values are often immutable."},
+{w:"Inadvertent",p:"in-ad-VUR-tuhnt",m:"Not on purpose; accidental",e:"The bug was an inadvertent result of the update."},
+{w:"Inevitable",p:"in-EV-i-tuh-buhl",m:"Certain to happen",e:"Growth brings inevitable growing pains."},
+{w:"Ingenious",p:"in-JEEN-yuhs",m:"Clever, original, and inventive",e:"Her ingenious solution saved the team weeks of work."},
+{w:"Inherent",p:"in-HEER-uhnt",m:"Existing as a natural part of something",e:"There's an inherent risk in every new venture."},
+{w:"Innocuous",p:"ih-NOK-yoo-uhs",m:"Not harmful or offensive",e:"The comment seemed innocuous at the time."},
+{w:"Intricate",p:"IN-tri-kit",m:"Very complicated or detailed",e:"The system has an intricate web of dependencies."},
+{w:"Intuitive",p:"in-TOO-i-tiv",m:"Understood instinctively, without reasoning",e:"The new app has a much more intuitive design."},
+{w:"Latent",p:"LAY-tuhnt",m:"Existing but not yet developed or visible",e:"The survey revealed a latent demand for the feature."},
+{w:"Lucrative",p:"LOO-kruh-tiv",m:"Producing a great deal of profit",e:"The deal turned out to be highly lucrative."},
+{w:"Malleable",p:"MAL-ee-uh-buhl",m:"Easily influenced or shaped",e:"Early-stage strategy should stay malleable."},
+{w:"Nebulous",p:"NEB-yuh-luhs",m:"Unclear, vague, or ill-defined",e:"Their long-term plan was still nebulous."},
+{w:"Notorious",p:"noh-TOR-ee-uhs",m:"Famous for something bad",e:"The bug became notorious among the engineering team."},
+{w:"Novel",p:"NOV-uhl",m:"New and original, not seen before",e:"They proposed a novel approach to ranking."},
+{w:"Obscure",p:"uhb-SKYOOR",m:"Not well known or hard to understand",e:"The error message referenced an obscure config flag."},
+{w:"Onerous",p:"OH-ner-uhs",m:"Involving a heavy burden",e:"The compliance process became increasingly onerous."},
+{w:"Optimal",p:"OP-tuh-muhl",m:"Best or most favorable",e:"We ran tests to find the optimal batch size."},
+{w:"Ostensible",p:"os-TEN-suh-buhl",m:"Stated or appearing to be true, but perhaps not",e:"The ostensible reason for the delay was staffing."},
+{w:"Paramount",p:"PAR-uh-mownt",m:"More important than anything else",e:"User trust is paramount to the product's success."},
+{w:"Peripheral",p:"puh-RIF-er-uhl",m:"Of secondary or minor importance",e:"That metric is peripheral to our main goal."},
+{w:"Plausible",p:"PLAW-zuh-buhl",m:"Seeming reasonable or probable",e:"It's a plausible explanation, but we should verify it."},
+{w:"Precarious",p:"pri-KAIR-ee-uhs",m:"Not securely held; likely to fall",e:"The startup's funding situation felt precarious."},
+{w:"Prevalent",p:"PREV-uh-luhnt",m:"Widespread in a particular area or time",e:"Remote work became prevalent after the pandemic."},
+{w:"Proficient",p:"pruh-FISH-uhnt",m:"Competent and skilled",e:"She's proficient in both SQL and Python."},
+{w:"Prolific",p:"pruh-LIF-ik",m:"Producing much in abundance",e:"He's a prolific writer, publishing every week."},
+{w:"Redundant",p:"ri-DUHN-duhnt",m:"No longer needed; superfluous",e:"That step in the pipeline is now redundant."},
+{w:"Resourceful",p:"ri-SORS-fuhl",m:"Good at finding quick, clever solutions",e:"She was resourceful in finding a workaround."},
+{w:"Robust",p:"roh-BUHST",m:"Strong and effective in all conditions",e:"The model needs to be more robust to noisy data."},
+{w:"Salient",p:"SAY-lee-uhnt",m:"Most noticeable or important",e:"The report highlighted the most salient findings first."},
+{w:"Sporadic",p:"spuh-RAD-ik",m:"Occurring only occasionally",e:"Traffic to the site was sporadic over the weekend."},
+{w:"Subjective",p:"suhb-JEK-tiv",m:"Based on personal opinion rather than fact",e:"Taste in design is inherently subjective."},
+{w:"Substantiate",p:"suhb-STAN-shee-ayt",m:"To provide evidence to support a claim",e:"We need data to substantiate that hypothesis."},
+{w:"Superfluous",p:"soo-PUR-floo-uhs",m:"More than what is needed",e:"The extra step turned out to be superfluous."},
+{w:"Tacit",p:"TAS-it",m:"Understood without being stated",e:"There was tacit agreement among the team."},
+{w:"Trivial",p:"TRIV-ee-uhl",m:"Of little value or importance",e:"Don't get stuck on trivial details early on."},
+{w:"Unequivocal",p:"uhn-ih-KWIV-uh-kuhl",m:"Leaving no doubt; clear",e:"Her answer was unequivocal: yes."},
+{w:"Vicarious",p:"vy-KAIR-ee-uhs",m:"Experienced through another's actions",e:"He felt vicarious pride watching his mentee present."},
+{w:"Volatile",p:"VOL-uh-tuhl",m:"Liable to change rapidly and unpredictably",e:"The market has been extremely volatile this quarter."}
+],
+hi: [
+{w:"अद्भुत",p:"adbhut",m:"Wonderful, amazing",e:"यह दृश्य सच में अद्भुत था।",t:"This scene was truly wonderful."},
+{w:"संकल्प",p:"sankalp",m:"Resolution, firm determination",e:"उसने नई आदत अपनाने का संकल्प लिया।",t:"He resolved to adopt a new habit."},
+{w:"विनम्र",p:"vinamra",m:"Humble, polite",e:"वह सफलता के बाद भी विनम्र बना रहा।",t:"He remained humble even after success."},
+{w:"उत्सुक",p:"utsuk",m:"Eager, curious",e:"बच्चे नतीजे जानने के लिए उत्सुक थे।",t:"The children were eager to know the result."},
+{w:"निष्ठा",p:"nishtha",m:"Loyalty, devotion",e:"वह अपने काम के प्रति पूरी निष्ठा रखता है।",t:"He is fully devoted to his work."},
+{w:"साहसिक",p:"sahasik",m:"Adventurous, bold",e:"यह एक साहसिक निर्णय था।",t:"It was a bold decision."},
+{w:"गंभीर",p:"gambhir",m:"Serious, grave",e:"बैठक का माहौल बहुत गंभीर था।",t:"The mood of the meeting was very serious."},
+{w:"स्वाभिमान",p:"swabhiman",m:"Self-respect",e:"उसने अपने स्वाभिमान से कभी समझौता नहीं किया।",t:"He never compromised his self-respect."},
+{w:"संतुलन",p:"santulan",m:"Balance",e:"काम और जीवन में संतुलन जरूरी है।",t:"Balance between work and life is essential."},
+{w:"प्रेरणा",p:"prerna",m:"Inspiration",e:"उनकी कहानी मेरे लिए प्रेरणा बनी।",t:"Their story became my inspiration."},
+{w:"समर्पण",p:"samarpan",m:"Dedication, surrender",e:"टीम ने पूरे समर्पण से काम किया।",t:"The team worked with full dedication."},
+{w:"विवेक",p:"vivek",m:"Wisdom, discretion",e:"कठिन समय में विवेक से काम लो।",t:"Use wisdom in difficult times."},
+{w:"उदासीन",p:"udaseen",m:"Indifferent",e:"वह अब राजनीति को लेकर उदासीन है।",t:"He is now indifferent to politics."},
+{w:"कठोर",p:"kathor",m:"Harsh, strict",e:"शिक्षक के नियम बहुत कठोर थे।",t:"The teacher's rules were very strict."},
+{w:"स्वच्छंद",p:"swachhand",m:"Free-spirited, independent",e:"वह एक स्वच्छंद कलाकार है।",t:"He is a free-spirited artist."},
+{w:"निराशा",p:"nirasha",m:"Disappointment, despair",e:"असफलता के बाद उसे निराशा हुई।",t:"He felt disappointment after the failure."},
+{w:"आत्मविश्वास",p:"aatmavishwas",m:"Self-confidence",e:"मंच पर उसका आत्मविश्वास साफ झलक रहा था।",t:"His self-confidence was clearly visible on stage."},
+{w:"संघर्ष",p:"sangharsh",m:"Struggle",e:"उसकी सफलता के पीछे वर्षों का संघर्ष है।",t:"Years of struggle lie behind his success."},
+{w:"अनुभव",p:"anubhav",m:"Experience",e:"यह अनुभव मेरे लिए अनमोल था।",t:"This experience was priceless for me."},
+{w:"कल्पना",p:"kalpana",m:"Imagination",e:"बच्चों की कल्पना शक्ति असीम होती है।",t:"Children's power of imagination is limitless."},
+{w:"महत्वाकांक्षा",p:"mahatvakanksha",m:"Ambition",e:"उसकी महत्वाकांक्षा उसे आगे बढ़ाती है।",t:"His ambition drives him forward."},
+{w:"समझौता",p:"samjhauta",m:"Compromise",e:"दोनों पक्षों ने आखिरकार समझौता कर लिया।",t:"Both sides finally reached a compromise."},
+{w:"विश्वासघात",p:"vishwasghat",m:"Betrayal",e:"दोस्त के विश्वासघात ने उसे तोड़ दिया।",t:"His friend's betrayal broke him."},
+{w:"स्वतंत्रता",p:"swatantrata",m:"Freedom, independence",e:"स्वतंत्रता एक अनमोल अधिकार है।",t:"Freedom is a precious right."},
+{w:"प्रतिबद्धता",p:"pratibaddhata",m:"Commitment",e:"टीम की प्रतिबद्धता ने प्रोजेक्ट को सफल बनाया।",t:"The team's commitment made the project successful."},
+{w:"सहानुभूति",p:"sahanubhuti",m:"Sympathy",e:"उसने पीड़ित परिवार के प्रति सहानुभूति जताई।",t:"He expressed sympathy for the affected family."},
+{w:"अहंकार",p:"ahankar",m:"Ego, arrogance",e:"सफलता से उसमें अहंकार आ गया।",t:"Success made him arrogant."},
+{w:"औचित्य",p:"auchitya",m:"Propriety, justification",e:"उसके फैसले का औचित्य समझ नहीं आया।",t:"The justification for his decision wasn't clear."},
+{w:"विडंबना",p:"vidambana",m:"Irony",e:"यह विडंबना है कि वह खुद समय पर कभी नहीं आता।",t:"It's ironic that he himself is never on time."},
+{w:"निपुण",p:"nipun",m:"Skilled, expert",e:"वह अपने काम में बहुत निपुण है।",t:"He is very skilled at his work."},
+{w:"संवेदनशील",p:"samvedansheel",m:"Sensitive",e:"यह एक संवेदनशील मुद्दा है।",t:"This is a sensitive issue."},
+{w:"दृढ़ता",p:"dridhata",m:"Firmness, resolve",e:"उसने दृढ़ता से अपनी बात रखी।",t:"He stated his point with firmness."},
+{w:"असमंजस",p:"asamanjas",m:"Dilemma, confusion",e:"वह दोनों विकल्पों को लेकर असमंजस में था।",t:"He was in a dilemma about both options."},
+{w:"औपचारिक",p:"aupcharik",m:"Formal",e:"यह एक औपचारिक निमंत्रण है।",t:"This is a formal invitation."},
+{w:"विलक्षण",p:"vilakshan",m:"Extraordinary, unique",e:"उसकी प्रतिभा वाकई विलक्षण है।",t:"His talent is truly extraordinary."},
+{w:"तिरस्कार",p:"tiraskar",m:"Contempt, scorn",e:"उसने प्रस्ताव को तिरस्कार से ठुकरा दिया।",t:"He rejected the proposal with contempt."},
+{w:"उन्मुक्त",p:"unmukt",m:"Liberated, free",e:"पहाड़ों में उसे उन्मुक्त महसूस हुआ।",t:"He felt liberated in the mountains."},
+{w:"संकीर्ण",p:"sankirna",m:"Narrow-minded",e:"संकीर्ण सोच तरक्की में बाधा बनती है।",t:"Narrow-mindedness becomes an obstacle to progress."},
+{w:"प्रगल्भ",p:"pragalbh",m:"Bold, precocious",e:"वह उम्र से पहले ही प्रगल्भ था।",t:"He was bold beyond his years."},
+{w:"यथार्थ",p:"yatharth",m:"Reality, realistic",e:"फिल्म ने समाज का यथार्थ दिखाया।",t:"The film showed the reality of society."},
+{w:"अटूट",p:"atoot",m:"Unbreakable",e:"उनका रिश्ता अटूट है।",t:"Their bond is unbreakable."},
+{w:"संयम",p:"sanyam",m:"Restraint, self-control",e:"उसने गुस्से में भी संयम बनाए रखा।",t:"He kept his composure even while angry."},
+{w:"उदार",p:"udar",m:"Generous, liberal-minded",e:"वह हमेशा उदार दिल का रहा है।",t:"He has always been generous-hearted."},
+{w:"विनाश",p:"vinash",m:"Destruction",e:"बाढ़ ने पूरे गांव को विनाश की कगार पर ला दिया।",t:"The flood brought the whole village to the brink of destruction."},
+{w:"अवसर",p:"avsar",m:"Opportunity",e:"यह एक सुनहरा अवसर है।",t:"This is a golden opportunity."},
+{w:"निर्णायक",p:"nirnayak",m:"Decisive",e:"यह मैच निर्णायक साबित हुआ।",t:"This match proved decisive."},
+{w:"असहमति",p:"asahmati",m:"Disagreement",e:"टीम में कुछ असहमति थी।",t:"There was some disagreement within the team."},
+{w:"प्रतिक्रिया",p:"pratikriya",m:"Reaction, response",e:"उसकी प्रतिक्रिया अप्रत्याशित थी।",t:"His reaction was unexpected."},
+{w:"निष्पक्ष",p:"nishpaksh",m:"Impartial, unbiased",e:"जज को हमेशा निष्पक्ष रहना चाहिए।",t:"A judge must always remain impartial."},
+{w:"आग्रह",p:"aagrah",m:"Insistence, request",e:"उसने बार-बार आग्रह किया।",t:"He insisted repeatedly."},
+{w:"संशय",p:"sanshay",m:"Doubt, suspicion",e:"मुझे उसकी बात पर संशय है।",t:"I have doubts about what he said."},
+{w:"प्रभावशाली",p:"prabhavshali",m:"Influential, impressive",e:"वह एक प्रभावशाली वक्ता है।",t:"He is an influential speaker."},
+{w:"निर्भीक",p:"nirbheek",m:"Fearless",e:"वह एक निर्भीक पत्रकार है।",t:"She is a fearless journalist."},
+{w:"उपेक्षा",p:"upeksha",m:"Neglect, disregard",e:"उसकी सलाह की उपेक्षा नहीं की जानी चाहिए।",t:"His advice shouldn't be neglected."},
+{w:"समृद्ध",p:"samriddh",m:"Prosperous, rich",e:"यह क्षेत्र संसाधनों में समृद्ध है।",t:"This region is rich in resources."},
+{w:"विश्लेषण",p:"vishleshan",m:"Analysis",e:"आंकड़ों का गहन विश्लेषण जरूरी है।",t:"A deep analysis of the data is necessary."},
+{w:"अनिवार्य",p:"anivarya",m:"Mandatory, essential",e:"यह कदम अनिवार्य हो गया है।",t:"This step has become mandatory."},
+{w:"संकुचित",p:"sankuchit",m:"Narrow, contracted",e:"उसकी सोच संकुचित है।",t:"His thinking is narrow."},
+{w:"उत्कृष्ट",p:"utkrisht",m:"Excellent, superior",e:"उसका प्रदर्शन उत्कृष्ट रहा।",t:"His performance was excellent."},
+{w:"विश्वसनीय",p:"vishwasniya",m:"Trustworthy, reliable",e:"वह एक विश्वसनीय स्रोत है।",t:"It is a reliable source."},
+{w:"दुविधा",p:"duvidha",m:"Dilemma, confusion",e:"वह दुविधा में फंस गया।",t:"He got stuck in a dilemma."},
+{w:"प्रत्यक्ष",p:"pratyaksh",m:"Direct, visible",e:"इसका प्रत्यक्ष प्रभाव बिक्री पर पड़ा।",t:"This had a direct effect on sales."},
+{w:"अप्रत्यक्ष",p:"apratyaksh",m:"Indirect",e:"उसने अप्रत्यक्ष रूप से इशारा किया।",t:"He hinted indirectly."},
+{w:"सजग",p:"sajag",m:"Alert, vigilant",e:"ड्राइवर को हमेशा सजग रहना चाहिए।",t:"A driver must always stay alert."},
+{w:"अभिव्यक्ति",p:"abhivyakti",m:"Expression",e:"कला आत्म-अभिव्यक्ति का एक माध्यम है।",t:"Art is a medium of self-expression."},
+{w:"सृजनात्मक",p:"srijanatmak",m:"Creative",e:"उसकी सोच बेहद सृजनात्मक है।",t:"His thinking is highly creative."},
+{w:"उत्तरदायित्व",p:"uttardayitva",m:"Responsibility, accountability",e:"यह हम सबका उत्तरदायित्व है।",t:"This is the responsibility of all of us."},
+{w:"निर्भरता",p:"nirbharta",m:"Dependence",e:"तकनीक पर निर्भरता बढ़ती जा रही है।",t:"Dependence on technology keeps increasing."},
+{w:"विवेकपूर्ण",p:"vivekpurna",m:"Wise, judicious",e:"उसने विवेकपूर्ण निर्णय लिया।",t:"He made a wise decision."},
+{w:"आडंबर",p:"aadambar",m:"Pretense, show-off",e:"उसे आडंबर पसंद नहीं है।",t:"He doesn't like pretense."},
+{w:"संकोच",p:"sankoch",m:"Hesitation, shyness",e:"उसने बिना संकोच के सवाल पूछा।",t:"He asked the question without hesitation."},
+{w:"औदार्य",p:"audarya",m:"Generosity, magnanimity",e:"उसका औदार्य सबको प्रभावित करता है।",t:"His generosity impresses everyone."},
+{w:"अस्तित्व",p:"astitva",m:"Existence",e:"कंपनी का अस्तित्व खतरे में था।",t:"The company's existence was at risk."},
+{w:"प्रामाणिक",p:"pramanik",m:"Authentic, genuine",e:"यह एक प्रामाणिक दस्तावेज़ है।",t:"This is an authentic document."},
+{w:"उन्नति",p:"unnati",m:"Progress, advancement",e:"देश ने तेजी से उन्नति की।",t:"The country progressed rapidly."},
+{w:"सामंजस्य",p:"samanjasya",m:"Harmony, coordination",e:"टीम में अच्छा सामंजस्य है।",t:"There is good harmony within the team."},
+{w:"विसंगति",p:"visangati",m:"Anomaly, inconsistency",e:"रिपोर्ट में एक विसंगति मिली।",t:"An anomaly was found in the report."},
+{w:"प्रेरक",p:"prerak",m:"Motivating, inspiring",e:"यह एक प्रेरक कहानी है।",t:"This is an inspiring story."},
+{w:"अभूतपूर्व",p:"abhootpurva",m:"Unprecedented",e:"यह अभूतपूर्व सफलता थी।",t:"It was an unprecedented success."},
+{w:"दूरदर्शी",p:"doordarshi",m:"Visionary, farsighted",e:"वह एक दूरदर्शी नेता थे।",t:"He was a visionary leader."},
+{w:"निरंतरता",p:"nirantarta",m:"Continuity",e:"काम में निरंतरता जरूरी है।",t:"Continuity is essential in work."},
+{w:"संवेदना",p:"samvedna",m:"Empathy, condolence",e:"उसने पीड़ितों के प्रति संवेदना जताई।",t:"He expressed empathy for the victims."},
+{w:"अनुशासन",p:"anushasan",m:"Discipline",e:"सफलता के लिए अनुशासन जरूरी है।",t:"Discipline is essential for success."},
+{w:"प्रतिस्पर्धा",p:"pratispardha",m:"Competition",e:"बाजार में प्रतिस्पर्धा बढ़ गई है।",t:"Competition in the market has increased."},
+{w:"सुदृढ़",p:"sudridh",m:"Strong, firm",e:"उन्होंने सुदृढ़ नींव रखी।",t:"They laid a strong foundation."},
+{w:"आत्मनिर्भर",p:"aatmanirbhar",m:"Self-reliant",e:"वह अब पूरी तरह आत्मनिर्भर है।",t:"He is now fully self-reliant."},
+{w:"विचारशील",p:"vicharsheel",m:"Thoughtful",e:"वह एक विचारशील व्यक्ति है।",t:"He is a thoughtful person."},
+{w:"पूर्वाग्रह",p:"purvagrah",m:"Prejudice, bias",e:"हमें पूर्वाग्रह से बचना चाहिए।",t:"We should avoid prejudice."},
+{w:"संकल्पना",p:"sankalpana",m:"Concept",e:"यह एक नई संकल्पना है।",t:"This is a new concept."},
+{w:"अवमूल्यन",p:"avamulyan",m:"Devaluation",e:"मुद्रा का अवमूल्यन हुआ।",t:"The currency was devalued."},
+{w:"सुसंगत",p:"susangat",m:"Consistent, coherent",e:"उसका तर्क सुसंगत था।",t:"His argument was coherent."},
+{w:"निर्विवाद",p:"nirvivad",m:"Undisputed",e:"यह एक निर्विवाद तथ्य है।",t:"This is an undisputed fact."},
+{w:"संभावना",p:"sambhavna",m:"Possibility, potential",e:"इस विचार में बड़ी संभावना है।",t:"This idea has great potential."},
+{w:"अपरिहार्य",p:"aparihaarya",m:"Inevitable, unavoidable",e:"यह बदलाव अपरिहार्य था।",t:"This change was inevitable."},
+{w:"मौलिक",p:"maulik",m:"Original, fundamental",e:"उसका विचार बिल्कुल मौलिक था।",t:"His idea was completely original."},
+{w:"विशिष्ट",p:"vishisht",m:"Distinctive, special",e:"उसकी शैली बहुत विशिष्ट है।",t:"His style is very distinctive."},
+{w:"समावेशी",p:"samaveshi",m:"Inclusive",e:"हमें एक समावेशी नीति चाहिए।",t:"We need an inclusive policy."},
+{w:"तार्किक",p:"tarkik",m:"Logical",e:"उसका तर्क पूरी तरह तार्किक था।",t:"His reasoning was completely logical."},
+{w:"प्रामाणिकता",p:"pramanikta",m:"Authenticity",e:"ब्रांड की प्रामाणिकता मायने रखती है।",t:"The brand's authenticity matters."},
+{w:"संघटित",p:"sanghatit",m:"Organized",e:"टीम अच्छी तरह संघटित थी।",t:"The team was well organized."}
+],
+bn: [
+{w:"অপূর্ব",p:"opurbo",m:"Wonderful, unprecedented",e:"দৃশ্যটা সত্যিই অপূর্ব ছিল।",t:"The scene was truly wonderful."},
+{w:"সংকল্প",p:"shonkolpo",m:"Resolve, determination",e:"সে নতুন অভ্যাস গড়ার সংকল্প নিল।",t:"He resolved to build a new habit."},
+{w:"বিনম্র",p:"binomro",m:"Humble",e:"সাফল্যের পরেও সে বিনম্র থেকেছে।",t:"He remained humble even after success."},
+{w:"উৎসুক",p:"utshuk",m:"Eager, curious",e:"বাচ্চারা ফলাফল জানতে উৎসুক ছিল।",t:"The children were eager to know the result."},
+{w:"নিষ্ঠা",p:"nishtha",m:"Devotion, dedication",e:"সে তার কাজে পূর্ণ নিষ্ঠা রাখে।",t:"He is fully devoted to his work."},
+{w:"সাহসী",p:"sahoshi",m:"Brave, bold",e:"এটা একটা সাহসী সিদ্ধান্ত ছিল।",t:"It was a bold decision."},
+{w:"গম্ভীর",p:"gombhir",m:"Serious, grave",e:"সভার পরিবেশ খুব গম্ভীর ছিল।",t:"The mood of the meeting was very serious."},
+{w:"আত্মসম্মান",p:"attoshomman",m:"Self-respect",e:"সে কখনো নিজের আত্মসম্মানে আপোষ করেনি।",t:"He never compromised his self-respect."},
+{w:"ভারসাম্য",p:"bharoshamyo",m:"Balance",e:"কাজ আর জীবনে ভারসাম্য দরকার।",t:"Balance between work and life is essential."},
+{w:"প্রেরণা",p:"prerona",m:"Inspiration",e:"তাদের গল্প আমার প্রেরণা হয়ে উঠল।",t:"Their story became my inspiration."},
+{w:"সমর্পণ",p:"shomorpon",m:"Dedication, surrender",e:"দল পূর্ণ সমর্পণ নিয়ে কাজ করেছে।",t:"The team worked with full dedication."},
+{w:"বিবেক",p:"bibek",m:"Conscience, wisdom",e:"কঠিন সময়ে বিবেক দিয়ে কাজ করো।",t:"Use wisdom in difficult times."},
+{w:"উদাসীন",p:"udashin",m:"Indifferent",e:"সে এখন রাজনীতি নিয়ে উদাসীন।",t:"He is now indifferent to politics."},
+{w:"কঠোর",p:"kothor",m:"Harsh, strict",e:"শিক্ষকের নিয়মগুলো খুব কঠোর ছিল।",t:"The teacher's rules were very strict."},
+{w:"স্বাধীনচেতা",p:"shadhincheta",m:"Free-spirited, independent-minded",e:"সে একজন স্বাধীনচেতা শিল্পী।",t:"He is a free-spirited artist."},
+{w:"হতাশা",p:"hotasha",m:"Disappointment, despair",e:"ব্যর্থতার পর তার হতাশা হয়েছিল।",t:"He felt disappointment after the failure."},
+{w:"আত্মবিশ্বাস",p:"attobishwash",m:"Self-confidence",e:"মঞ্চে তার আত্মবিশ্বাস স্পষ্ট ছিল।",t:"His self-confidence was clear on stage."},
+{w:"সংগ্রাম",p:"shongram",m:"Struggle",e:"তার সাফল্যের পেছনে বছরের সংগ্রাম আছে।",t:"Years of struggle lie behind his success."},
+{w:"অভিজ্ঞতা",p:"obhiggota",m:"Experience",e:"এই অভিজ্ঞতা আমার কাছে অমূল্য ছিল।",t:"This experience was priceless for me."},
+{w:"কল্পনা",p:"kolpona",m:"Imagination",e:"শিশুদের কল্পনাশক্তি সীমাহীন।",t:"Children's power of imagination is limitless."},
+{w:"উচ্চাকাঙ্ক্ষা",p:"uchchakankha",m:"Ambition",e:"তার উচ্চাকাঙ্ক্ষা তাকে এগিয়ে নিয়ে যায়।",t:"His ambition drives him forward."},
+{w:"আপোষ",p:"aposh",m:"Compromise",e:"দুই পক্ষ শেষে আপোষে পৌঁছাল।",t:"Both sides finally reached a compromise."},
+{w:"বিশ্বাসঘাতকতা",p:"bishwashghatokota",m:"Betrayal",e:"বন্ধুর বিশ্বাসঘাতকতা তাকে ভেঙে দিয়েছিল।",t:"His friend's betrayal broke him."},
+{w:"স্বাধীনতা",p:"shadhinota",m:"Freedom",e:"স্বাধীনতা একটা অমূল্য অধিকার।",t:"Freedom is a precious right."},
+{w:"প্রতিশ্রুতিবদ্ধতা",p:"protishrutibodhdhota",m:"Commitment",e:"দলের প্রতিশ্রুতিবদ্ধতা প্রকল্পকে সফল করেছে।",t:"The team's commitment made the project successful."},
+{w:"সহানুভূতি",p:"shohanubhuti",m:"Sympathy",e:"সে ক্ষতিগ্রস্ত পরিবারের প্রতি সহানুভূতি দেখাল।",t:"He showed sympathy for the affected family."},
+{w:"অহংকার",p:"ohongkar",m:"Ego, pride",e:"সাফল্য তাকে অহংকারী করে তুলেছিল।",t:"Success made him arrogant."},
+{w:"যথার্থতা",p:"jotharthota",m:"Propriety, correctness",e:"তার সিদ্ধান্তের যথার্থতা বোঝা যায়নি।",t:"The justification for his decision wasn't clear."},
+{w:"বিদ্রুপ",p:"bidrup",m:"Irony, mockery",e:"এটা বিদ্রুপের বিষয় যে সে নিজেই কখনো সময়মতো আসে না।",t:"It's ironic that he himself is never on time."},
+{w:"নিপুণ",p:"nipun",m:"Skilled, expert",e:"সে তার কাজে খুব নিপুণ।",t:"He is very skilled at his work."},
+{w:"সংবেদনশীল",p:"shombedonshil",m:"Sensitive",e:"এটা একটা সংবেদনশীল বিষয়।",t:"This is a sensitive issue."},
+{w:"দৃঢ়তা",p:"dridhota",m:"Firmness, resolve",e:"সে দৃঢ়তার সঙ্গে তার কথা বলল।",t:"He stated his point with firmness."},
+{w:"দ্বিধা",p:"dbidha",m:"Dilemma",e:"সে দুটো বিকল্প নিয়ে দ্বিধায় ছিল।",t:"He was in a dilemma about both options."},
+{w:"আনুষ্ঠানিক",p:"anushthanik",m:"Formal",e:"এটা একটা আনুষ্ঠানিক আমন্ত্রণ।",t:"This is a formal invitation."},
+{w:"অসাধারণ",p:"oshadharon",m:"Extraordinary",e:"তার প্রতিভা সত্যিই অসাধারণ।",t:"His talent is truly extraordinary."},
+{w:"তাচ্ছিল্য",p:"tachchhilyo",m:"Contempt, disdain",e:"সে প্রস্তাবটা তাচ্ছিল্যভরে প্রত্যাখ্যান করল।",t:"He rejected the proposal with contempt."},
+{w:"মুক্ত",p:"mukto",m:"Liberated, free",e:"পাহাড়ে তার মুক্ত অনুভব হলো।",t:"He felt liberated in the mountains."},
+{w:"সংকীর্ণ",p:"shonkirno",m:"Narrow-minded",e:"সংকীর্ণ চিন্তা উন্নতির পথে বাধা হয়।",t:"Narrow-mindedness becomes an obstacle to progress."},
+{w:"স্পষ্টবাদী",p:"sposhtobadi",m:"Outspoken, candid",e:"সে সবসময় স্পষ্টবাদী মানুষ।",t:"He has always been an outspoken person."},
+{w:"বাস্তবতা",p:"bastobota",m:"Reality",e:"সিনেমাটা সমাজের বাস্তবতা দেখিয়েছে।",t:"The film showed the reality of society."},
+{w:"অটুট",p:"otut",m:"Unbreakable",e:"তাদের বন্ধন অটুট।",t:"Their bond is unbreakable."},
+{w:"সংযম",p:"shongjom",m:"Restraint, self-control",e:"রাগের মধ্যেও সে সংযম বজায় রাখল।",t:"He kept his composure even while angry."},
+{w:"উদার",p:"udar",m:"Generous",e:"সে সবসময় উদার মনের মানুষ।",t:"He has always been a generous-hearted person."},
+{w:"ধ্বংস",p:"dhongsho",m:"Destruction",e:"বন্যা পুরো গ্রামকে ধ্বংসের মুখে ঠেলে দিল।",t:"The flood pushed the whole village toward destruction."},
+{w:"সুযোগ",p:"shujog",m:"Opportunity",e:"এটা একটা সোনালি সুযোগ।",t:"This is a golden opportunity."},
+{w:"নির্ণায়ক",p:"nirnayok",m:"Decisive",e:"এই ম্যাচটা নির্ণায়ক প্রমাণিত হলো।",t:"This match proved decisive."},
+{w:"মতভেদ",p:"motbhed",m:"Disagreement",e:"দলের মধ্যে কিছু মতভেদ ছিল।",t:"There was some disagreement within the team."},
+{w:"প্রতিক্রিয়া",p:"protikriya",m:"Reaction",e:"তার প্রতিক্রিয়া অপ্রত্যাশিত ছিল।",t:"His reaction was unexpected."},
+{w:"নিরপেক্ষ",p:"nirapekkho",m:"Impartial",e:"বিচারককে সবসময় নিরপেক্ষ থাকতে হয়।",t:"A judge must always remain impartial."},
+{w:"অনুরোধ",p:"onurodh",m:"Request, insistence",e:"সে বারবার অনুরোধ করল।",t:"He requested repeatedly."},
+{w:"সন্দেহ",p:"shondeho",m:"Doubt, suspicion",e:"তার কথায় আমার সন্দেহ আছে।",t:"I have doubts about what he said."},
+{w:"প্রভাবশালী",p:"probhabshali",m:"Influential",e:"সে একজন প্রভাবশালী বক্তা।",t:"He is an influential speaker."},
+{w:"নির্ভীক",p:"nirbhik",m:"Fearless",e:"সে একজন নির্ভীক সাংবাদিক।",t:"She is a fearless journalist."},
+{w:"উপেক্ষা",p:"upekkha",m:"Neglect",e:"তার পরামর্শ উপেক্ষা করা উচিত নয়।",t:"His advice shouldn't be neglected."},
+{w:"সমৃদ্ধ",p:"shomriddho",m:"Prosperous",e:"এই অঞ্চল সম্পদে সমৃদ্ধ।",t:"This region is rich in resources."},
+{w:"বিশ্লেষণ",p:"bishleshon",m:"Analysis",e:"তথ্যের গভীর বিশ্লেষণ প্রয়োজন।",t:"A deep analysis of the data is necessary."},
+{w:"অনিবার্য",p:"onibarjo",m:"Mandatory, inevitable",e:"এই পদক্ষেপ অনিবার্য হয়ে উঠেছে।",t:"This step has become inevitable."},
+{w:"সংকুচিত",p:"shongkuchito",m:"Contracted, narrow",e:"তার চিন্তাধারা সংকুচিত।",t:"His thinking is narrow."},
+{w:"উৎকৃষ্ট",p:"utkrishto",m:"Excellent, superior",e:"তার পারফরম্যান্স ছিল উৎকৃষ্ট।",t:"His performance was excellent."},
+{w:"বিশ্বাসযোগ্য",p:"bishwashjogyo",m:"Trustworthy",e:"এটা একটা বিশ্বাসযোগ্য উৎস।",t:"It is a reliable source."},
+{w:"উভয়সংকট",p:"ubhoyshongkot",m:"Dilemma",e:"সে একটা উভয়সংকটে পড়ল।",t:"He got stuck in a dilemma."},
+{w:"প্রত্যক্ষ",p:"prottokkho",m:"Direct",e:"এর প্রত্যক্ষ প্রভাব বিক্রিতে পড়েছে।",t:"This had a direct effect on sales."},
+{w:"পরোক্ষ",p:"porokkho",m:"Indirect",e:"সে পরোক্ষভাবে ইঙ্গিত দিল।",t:"He hinted indirectly."},
+{w:"সজাগ",p:"shojag",m:"Alert, vigilant",e:"চালককে সবসময় সজাগ থাকতে হয়।",t:"A driver must always stay alert."},
+{w:"অভিব্যক্তি",p:"obhibbokti",m:"Expression",e:"শিল্প হলো আত্ম-অভিব্যক্তির একটা মাধ্যম।",t:"Art is a medium of self-expression."},
+{w:"সৃজনশীল",p:"srijonshil",m:"Creative",e:"তার চিন্তাভাবনা দারুণ সৃজনশীল।",t:"His thinking is highly creative."},
+{w:"দায়িত্ববোধ",p:"dayittobodh",m:"Sense of responsibility",e:"এটা আমাদের সবার দায়িত্ববোধ।",t:"This is the responsibility of all of us."},
+{w:"নির্ভরতা",p:"nirbhorota",m:"Dependence",e:"প্রযুক্তির উপর নির্ভরতা বাড়ছে।",t:"Dependence on technology keeps increasing."},
+{w:"বিচক্ষণ",p:"bichokkhon",m:"Wise, judicious",e:"সে একটা বিচক্ষণ সিদ্ধান্ত নিয়েছে।",t:"He made a wise decision."},
+{w:"আড়ম্বর",p:"arombor",m:"Pretense, show",e:"তার আড়ম্বর পছন্দ না।",t:"He doesn't like pretense."},
+{w:"সংকোচ",p:"shongkoch",m:"Hesitation, shyness",e:"সে সংকোচ ছাড়াই প্রশ্ন করল।",t:"He asked the question without hesitation."},
+{w:"ঔদার্য",p:"oudarjo",m:"Generosity",e:"তার ঔদার্য সবাইকে মুগ্ধ করে।",t:"His generosity impresses everyone."},
+{w:"অস্তিত্ব",p:"ostitto",m:"Existence",e:"কোম্পানির অস্তিত্ব ঝুঁকিতে ছিল।",t:"The company's existence was at risk."},
+{w:"প্রামাণিক",p:"pramanik",m:"Authentic",e:"এটা একটা প্রামাণিক নথি।",t:"This is an authentic document."},
+{w:"উন্নতি",p:"unnoti",m:"Progress",e:"দেশ দ্রুত উন্নতি করেছে।",t:"The country progressed rapidly."},
+{w:"সামঞ্জস্য",p:"samonjoshyo",m:"Harmony, coordination",e:"দলে ভালো সামঞ্জস্য আছে।",t:"There is good harmony within the team."},
+{w:"অসংগতি",p:"oshongoti",m:"Anomaly, inconsistency",e:"রিপোর্টে একটা অসংগতি পাওয়া গেল।",t:"An anomaly was found in the report."},
+{w:"প্রেরণাদায়ক",p:"preronadayok",m:"Inspiring",e:"এটা একটা প্রেরণাদায়ক গল্প।",t:"This is an inspiring story."},
+{w:"অভূতপূর্ব",p:"obhutpurbo",m:"Unprecedented",e:"এটা ছিল অভূতপূর্ব সাফল্য।",t:"It was an unprecedented success."},
+{w:"দূরদর্শী",p:"durdorshi",m:"Visionary",e:"তিনি একজন দূরদর্শী নেতা ছিলেন।",t:"He was a visionary leader."},
+{w:"ধারাবাহিকতা",p:"dharabahikota",m:"Continuity",e:"কাজে ধারাবাহিকতা জরুরি।",t:"Continuity is essential in work."},
+{w:"সমবেদনা",p:"shomobedona",m:"Empathy, condolence",e:"সে ক্ষতিগ্রস্তদের প্রতি সমবেদনা জানাল।",t:"He expressed sympathy for the victims."},
+{w:"শৃঙ্খলা",p:"shrinkhola",m:"Discipline",e:"সাফল্যের জন্য শৃঙ্খলা প্রয়োজন।",t:"Discipline is essential for success."},
+{w:"প্রতিযোগিতা",p:"protijogita",m:"Competition",e:"বাজারে প্রতিযোগিতা বেড়েছে।",t:"Competition in the market has increased."},
+{w:"সুদৃঢ়",p:"shudridho",m:"Strong, firm",e:"তারা একটা সুদৃঢ় ভিত্তি তৈরি করেছিল।",t:"They built a strong foundation."},
+{w:"আত্মনির্ভর",p:"attonirbhor",m:"Self-reliant",e:"সে এখন সম্পূর্ণ আত্মনির্ভর।",t:"He is now fully self-reliant."},
+{w:"চিন্তাশীল",p:"chintashil",m:"Thoughtful",e:"সে একজন চিন্তাশীল মানুষ।",t:"He is a thoughtful person."},
+{w:"পূর্বসংস্কার",p:"purbo-shongskar",m:"Prejudice, bias",e:"আমাদের পূর্বসংস্কার এড়ানো উচিত।",t:"We should avoid prejudice."},
+{w:"ধারণা",p:"dharona",m:"Concept, idea",e:"এটা একটা নতুন ধারণা।",t:"This is a new concept."},
+{w:"অবমূল্যায়ন",p:"obomullayon",m:"Devaluation",e:"মুদ্রার অবমূল্যায়ন হয়েছে।",t:"The currency was devalued."},
+{w:"সুসংগত",p:"shushongoto",m:"Consistent, coherent",e:"তার যুক্তি সুসংগত ছিল।",t:"His argument was coherent."},
+{w:"নির্বিবাদ",p:"nirbibad",m:"Undisputed",e:"এটা একটা নির্বিবাদ সত্য।",t:"This is an undisputed fact."},
+{w:"সম্ভাবনা",p:"shombhabona",m:"Possibility, potential",e:"এই ধারণায় বড় সম্ভাবনা আছে।",t:"This idea has great potential."},
+{w:"অপরিহার্য",p:"oporiharjo",m:"Inevitable, unavoidable",e:"এই পরিবর্তন অপরিহার্য ছিল।",t:"This change was inevitable."},
+{w:"মৌলিক",p:"moulik",m:"Original, fundamental",e:"তার ধারণাটা একদম মৌলিক ছিল।",t:"His idea was completely original."},
+{w:"স্বতন্ত্র",p:"shotontro",m:"Distinctive",e:"তার স্টাইল খুব স্বতন্ত্র।",t:"His style is very distinctive."},
+{w:"অন্তর্ভুক্তিমূলক",p:"ontorbhuktimulok",m:"Inclusive",e:"আমাদের একটা অন্তর্ভুক্তিমূলক নীতি দরকার।",t:"We need an inclusive policy."},
+{w:"যৌক্তিক",p:"jouktik",m:"Logical",e:"তার যুক্তি পুরোপুরি যৌক্তিক ছিল।",t:"His reasoning was completely logical."},
+{w:"সত্যতা",p:"shottota",m:"Authenticity",e:"ব্র্যান্ডের সত্যতা গুরুত্বপূর্ণ।",t:"The brand's authenticity matters."},
+{w:"সুসংগঠিত",p:"shushongothito",m:"Organized",e:"দলটা খুব ভালোভাবে সুসংগঠিত ছিল।",t:"The team was well organized."}
+],
+de: [
+{w:"Sehnsucht",p:"ZAYN-zukht",m:"Longing, yearning",e:"Er fühlte eine tiefe Sehnsucht nach seiner Heimat.",t:"He felt a deep longing for his homeland."},
+{w:"Zeitgeist",p:"TSYT-gyst",m:"Spirit of the times",e:"Der Roman fängt den Zeitgeist der 90er Jahre ein.",t:"The novel captures the spirit of the 90s."},
+{w:"Verantwortung",p:"fer-ANT-vor-tung",m:"Responsibility",e:"Sie übernimmt die Verantwortung für das Projekt.",t:"She takes responsibility for the project."},
+{w:"Gelassenheit",p:"guh-LAS-en-hyt",m:"Calmness, serenity",e:"Er reagierte mit erstaunlicher Gelassenheit.",t:"He reacted with surprising calmness."},
+{w:"Widerstand",p:"VEE-der-shtant",m:"Resistance",e:"Die Bevölkerung leistete stillen Widerstand.",t:"The population offered quiet resistance."},
+{w:"Nachhaltigkeit",p:"NAKH-hal-tikh-kyt",m:"Sustainability",e:"Das Unternehmen setzt auf Nachhaltigkeit.",t:"The company focuses on sustainability."},
+{w:"Selbstverständlich",p:"zelpst-fer-SHTENT-likh",m:"Self-evident, obvious",e:"Für ihn war Höflichkeit selbstverständlich.",t:"For him, politeness was self-evident."},
+{w:"Vielfalt",p:"FEEL-falt",m:"Diversity",e:"Die Stadt lebt von ihrer kulturellen Vielfalt.",t:"The city thrives on its cultural diversity."},
+{w:"Entschlossenheit",p:"ent-SHLOS-en-hyt",m:"Determination",e:"Mit großer Entschlossenheit erreichte sie ihr Ziel.",t:"With great determination she reached her goal."},
+{w:"Zuversicht",p:"TSOO-fer-zikht",m:"Confidence, optimism",e:"Trotz der Krise bewahrte er seine Zuversicht.",t:"Despite the crisis, he kept his optimism."},
+{w:"Bescheiden",p:"buh-SHY-den",m:"Modest, humble",e:"Trotz seines Erfolgs blieb er bescheiden.",t:"Despite his success he stayed modest."},
+{w:"Herausforderung",p:"heh-ROWS-for-der-ung",m:"Challenge",e:"Das neue Projekt ist eine echte Herausforderung.",t:"The new project is a real challenge."},
+{w:"Verlässlich",p:"fer-LES-likh",m:"Reliable",e:"Sie ist eine sehr verlässliche Kollegin.",t:"She is a very reliable colleague."},
+{w:"Neugier",p:"NOY-geer",m:"Curiosity",e:"Kinder haben eine natürliche Neugier.",t:"Children have a natural curiosity."},
+{w:"Aufrichtig",p:"OWF-rikh-tikh",m:"Sincere",e:"Er entschuldigte sich aufrichtig.",t:"He apologized sincerely."},
+{w:"Beharrlich",p:"buh-HAR-likh",m:"Persistent",e:"Sie blieb beharrlich, bis sie eine Lösung fand.",t:"She stayed persistent until she found a solution."},
+{w:"Gleichgültig",p:"GLYKH-gyl-tikh",m:"Indifferent",e:"Er wirkte gleichgültig gegenüber dem Ergebnis.",t:"He seemed indifferent to the result."},
+{w:"Wesentlich",p:"VAY-zent-likh",m:"Essential",e:"Vertrauen ist wesentlich für ein gutes Team.",t:"Trust is essential for a good team."},
+{w:"Widerspruch",p:"VEE-der-shprookh",m:"Contradiction",e:"Seine Aussagen enthielten einen klaren Widerspruch.",t:"His statements contained a clear contradiction."},
+{w:"Vertrauen",p:"fer-TROW-en",m:"Trust",e:"Es dauert Jahre, Vertrauen aufzubauen.",t:"It takes years to build trust."},
+{w:"Rücksichtsvoll",p:"RIK-zikhts-fol",m:"Considerate",e:"Er ist immer sehr rücksichtsvoll gegenüber anderen.",t:"He is always very considerate of others."},
+{w:"Leidenschaft",p:"LY-den-shaft",m:"Passion",e:"Musik ist seine größte Leidenschaft.",t:"Music is his greatest passion."},
+{w:"Unabhängig",p:"un-AP-heng-ikh",m:"Independent",e:"Sie lebt seit Jahren finanziell unabhängig.",t:"She has lived financially independent for years."},
+{w:"Bedeutsam",p:"buh-DOYT-zam",m:"Significant",e:"Dieser Moment war sehr bedeutsam für ihn.",t:"This moment was very significant for him."},
+{w:"Verwirrung",p:"fer-VEER-ung",m:"Confusion",e:"Die neuen Regeln stifteten große Verwirrung.",t:"The new rules caused great confusion."},
+{w:"Großzügig",p:"GROHS-tsue-gikh",m:"Generous",e:"Er war immer großzügig mit seiner Zeit.",t:"He was always generous with his time."},
+{w:"Ehrgeiz",p:"AIR-gyts",m:"Ambition",e:"Ihr Ehrgeiz trieb sie zu Höchstleistungen.",t:"Her ambition drove her to top performance."},
+{w:"Missverständnis",p:"MIS-fer-shtent-nis",m:"Misunderstanding",e:"Das war nur ein kleines Missverständnis.",t:"That was just a small misunderstanding."},
+{w:"Zurückhaltend",p:"tsu-RIK-hal-tent",m:"Reserved",e:"Er ist bei neuen Leuten eher zurückhaltend.",t:"He is rather reserved with new people."},
+{w:"Erleichterung",p:"er-LYKH-ter-ung",m:"Relief",e:"Nach der Prüfung spürte sie große Erleichterung.",t:"After the exam she felt great relief."},
+{w:"Überzeugung",p:"ue-ber-TSOY-gung",m:"Conviction",e:"Sie handelte aus tiefer Überzeugung.",t:"She acted out of deep conviction."},
+{w:"Zwiespältig",p:"TSVEE-shpel-tikh",m:"Conflicted, ambivalent",e:"Seine Gefühle dazu waren zwiespältig.",t:"His feelings about it were conflicted."},
+{w:"Achtsamkeit",p:"AKHT-zam-kyt",m:"Mindfulness",e:"Achtsamkeit hilft ihm, ruhig zu bleiben.",t:"Mindfulness helps him stay calm."},
+{w:"Unverzichtbar",p:"un-fer-TSIKHT-bar",m:"Indispensable",e:"Gute Kommunikation ist unverzichtbar.",t:"Good communication is indispensable."},
+{w:"Beeindruckend",p:"buh-YN-druk-ent",m:"Impressive",e:"Die Präsentation war wirklich beeindruckend.",t:"The presentation was really impressive."},
+{w:"Voreingenommen",p:"for-YN-guh-nom-en",m:"Biased",e:"Der Bericht wirkte etwas voreingenommen.",t:"The report seemed somewhat biased."},
+{w:"Selbstbewusst",p:"ZELPST-buh-vust",m:"Self-confident",e:"Sie tritt sehr selbstbewusst auf.",t:"She comes across as very self-confident."},
+{w:"Skeptisch",p:"SKEP-tish",m:"Skeptical",e:"Er blieb skeptisch gegenüber dem Angebot.",t:"He remained skeptical about the offer."},
+{w:"Angemessen",p:"AN-guh-mes-en",m:"Appropriate",e:"Ihre Reaktion war völlig angemessen.",t:"Her reaction was completely appropriate."},
+{w:"Unermüdlich",p:"un-er-MUED-likh",m:"Tireless",e:"Sie arbeitete unermüdlich am Projekt.",t:"She worked tirelessly on the project."},
+{w:"Unabdingbar",p:"un-ap-DING-bar",m:"Indispensable, non-negotiable",e:"Vertrauen ist unabdingbar für eine gute Partnerschaft.",t:"Trust is indispensable for a good partnership."},
+{w:"Beiläufig",p:"BY-loy-fikh",m:"Casual, incidental",e:"Er erwähnte es nur beiläufig.",t:"He mentioned it only in passing."},
+{w:"Facettenreich",p:"fa-SET-en-rykh",m:"Multifaceted",e:"Das Projekt ist erstaunlich facettenreich.",t:"The project is surprisingly multifaceted."},
+{w:"Nachvollziehbar",p:"nakh-fol-TSEE-bar",m:"Comprehensible, understandable",e:"Seine Entscheidung war völlig nachvollziehbar.",t:"His decision was completely understandable."},
+{w:"Unbeirrt",p:"un-buh-IRT",m:"Undeterred, unswayed",e:"Sie verfolgte ihr Ziel unbeirrt.",t:"She pursued her goal undeterred."},
+{w:"Zwingend",p:"TSVING-ent",m:"Compelling, mandatory",e:"Das Argument war zwingend logisch.",t:"The argument was compellingly logical."},
+{w:"Ausschlaggebend",p:"OWS-shlahk-gay-bent",m:"Decisive, deciding",e:"Sein Feedback war ausschlaggebend für die Entscheidung.",t:"His feedback was decisive for the decision."},
+{w:"Konsequent",p:"kon-zeh-KVENT",m:"Consistent",e:"Sie handelt immer konsequent nach ihren Werten.",t:"She always acts consistently according to her values."},
+{w:"Umstritten",p:"UM-shtrit-en",m:"Controversial",e:"Das Thema bleibt umstritten.",t:"The topic remains controversial."},
+{w:"Voraussetzung",p:"for-OWS-zets-ung",m:"Precondition, requirement",e:"Erfahrung ist keine Voraussetzung für diese Stelle.",t:"Experience is not a requirement for this position."},
+{w:"Anspruchsvoll",p:"AN-shprukhs-fol",m:"Demanding, sophisticated",e:"Die Aufgabe war technisch anspruchsvoll.",t:"The task was technically demanding."},
+{w:"Aufschlussreich",p:"OWF-shlus-rykh",m:"Informative, revealing",e:"Das Interview war sehr aufschlussreich.",t:"The interview was very informative."},
+{w:"Bahnbrechend",p:"BAHN-brekh-ent",m:"Groundbreaking",e:"Die Studie gilt als bahnbrechend.",t:"The study is considered groundbreaking."},
+{w:"Beträchtlich",p:"buh-TREKHT-likh",m:"Considerable, substantial",e:"Der Umsatz stieg um einen beträchtlichen Betrag.",t:"Revenue rose by a considerable amount."},
+{w:"Eigenständig",p:"Y-gen-shten-dikh",m:"Independent, autonomous",e:"Sie arbeitet gerne eigenständig.",t:"She likes to work independently."},
+{w:"Einleuchtend",p:"YN-loykh-tent",m:"Plausible, convincing",e:"Seine Erklärung klang einleuchtend.",t:"His explanation sounded plausible."},
+{w:"Entscheidend",p:"ent-SHY-dent",m:"Crucial, decisive",e:"Das war der entscheidende Moment im Spiel.",t:"That was the decisive moment in the game."},
+{w:"Erheblich",p:"er-HAYP-likh",m:"Significant, considerable",e:"Die Kosten sind erheblich gestiegen.",t:"The costs have risen significantly."},
+{w:"Fragwürdig",p:"FRAHK-vuer-dikh",m:"Questionable, dubious",e:"Die Methode wirkt etwas fragwürdig.",t:"The method seems somewhat questionable."},
+{w:"Gewissenhaft",p:"guh-VIS-en-haft",m:"Conscientious",e:"Er erledigt jede Aufgabe gewissenhaft.",t:"He completes every task conscientiously."},
+{w:"Hartnäckig",p:"HART-nek-ikh",m:"Stubborn, persistent",e:"Sie blieb hartnäckig bei ihrer Meinung.",t:"She remained stubborn about her opinion."},
+{w:"Konkret",p:"kon-KRAYT",m:"Concrete, specific",e:"Wir brauchen einen konkreten Plan.",t:"We need a concrete plan."},
+{w:"Maßgeblich",p:"MAHS-gayp-likh",m:"Decisive, authoritative",e:"Er war maßgeblich an der Entscheidung beteiligt.",t:"He was decisively involved in the decision."},
+{w:"Nachdenklich",p:"NAKH-denk-likh",m:"Thoughtful, pensive",e:"Sie wirkte nach dem Gespräch sehr nachdenklich.",t:"She seemed very thoughtful after the conversation."},
+{w:"Naheliegend",p:"NAH-lee-gent",m:"Obvious, logical",e:"Das war die naheliegendste Lösung.",t:"That was the most obvious solution."},
+{w:"Oberflächlich",p:"OH-ber-flekh-likh",m:"Superficial",e:"Seine Analyse war leider oberflächlich.",t:"His analysis was unfortunately superficial."},
+{w:"Prägnant",p:"preg-NANT",m:"Concise, succinct",e:"Fasse es bitte prägnant zusammen.",t:"Please summarize it concisely."},
+{w:"Reibungslos",p:"RY-bungs-lohs",m:"Smooth, without friction",e:"Der Übergang verlief reibungslos.",t:"The transition went smoothly."},
+{w:"Selbstredend",p:"ZELPST-ray-dent",m:"Self-explanatory, obviously",e:"Das ist doch selbstredend.",t:"That's self-evident, of course."},
+{w:"Tiefgreifend",p:"TEEF-gry-fent",m:"Profound, far-reaching",e:"Die Reform hatte tiefgreifende Folgen.",t:"The reform had profound consequences."},
+{w:"Trügerisch",p:"TRUE-guh-rish",m:"Deceptive, misleading",e:"Der erste Eindruck kann trügerisch sein.",t:"The first impression can be deceptive."},
+{w:"Umfassend",p:"um-FAS-ent",m:"Comprehensive, extensive",e:"Wir brauchen eine umfassende Analyse.",t:"We need a comprehensive analysis."},
+{w:"Unabsichtlich",p:"un-AP-zikht-likh",m:"Unintentional",e:"Der Fehler geschah unabsichtlich.",t:"The mistake happened unintentionally."},
+{w:"Unbestreitbar",p:"un-buh-SHTRYT-bar",m:"Undeniable, indisputable",e:"Ihr Talent ist unbestreitbar.",t:"Her talent is undeniable."},
+{w:"Unentbehrlich",p:"un-ent-BAIR-likh",m:"Essential, indispensable",e:"Gute Daten sind unentbehrlich.",t:"Good data is indispensable."},
+{w:"Ungewiss",p:"UN-guh-vis",m:"Uncertain",e:"Die Zukunft des Projekts bleibt ungewiss.",t:"The project's future remains uncertain."},
+{w:"Unverkennbar",p:"un-fer-KEN-bar",m:"Unmistakable",e:"Ihr Talent war unverkennbar.",t:"Her talent was unmistakable."},
+{w:"Verblüffend",p:"fer-BLUEF-ent",m:"Astonishing, amazing",e:"Die Ergebnisse waren verblüffend.",t:"The results were astonishing."},
+{w:"Vereinbarung",p:"fer-YN-bar-ung",m:"Agreement",e:"Sie trafen eine klare Vereinbarung.",t:"They reached a clear agreement."},
+{w:"Vergleichbar",p:"fer-GLYKH-bar",m:"Comparable",e:"Die beiden Modelle sind kaum vergleichbar.",t:"The two models are hardly comparable."},
+{w:"Vernünftig",p:"fer-NUENF-tikh",m:"Reasonable, sensible",e:"Das ist eine vernünftige Entscheidung.",t:"That is a reasonable decision."},
+{w:"Verpflichtend",p:"fer-PFLIKH-tent",m:"Obligatory, binding",e:"Die Teilnahme ist verpflichtend.",t:"Participation is mandatory."},
+{w:"Vielversprechend",p:"FEEL-fer-shprekh-ent",m:"Promising",e:"Die ersten Ergebnisse sind vielversprechend.",t:"The initial results are promising."},
+{w:"Widerlegen",p:"VEE-der-lay-gen",m:"To refute, disprove",e:"Die neuen Daten widerlegen die Theorie.",t:"The new data refutes the theory."},
+{w:"Willkürlich",p:"VIL-kuer-likh",m:"Arbitrary",e:"Die Entscheidung wirkte willkürlich.",t:"The decision seemed arbitrary."},
+{w:"Zielstrebig",p:"TSEEL-shtray-bikh",m:"Goal-oriented, determined",e:"Sie arbeitet sehr zielstrebig.",t:"She works in a very goal-oriented way."},
+{w:"Zurückgezogen",p:"tsu-RIK-guh-tsoh-gen",m:"Withdrawn, secluded",e:"Er lebt seit Jahren eher zurückgezogen.",t:"He has lived rather withdrawn for years."},
+{w:"Zwangsläufig",p:"TSVANGS-loy-fikh",m:"Inevitably, necessarily",e:"Das führt zwangsläufig zu Problemen.",t:"That inevitably leads to problems."},
+{w:"Anerkennung",p:"AN-er-ken-ung",m:"Recognition, appreciation",e:"Sie verdient mehr Anerkennung für ihre Arbeit.",t:"She deserves more recognition for her work."},
+{w:"Ausgeglichen",p:"OWS-guh-glikh-en",m:"Balanced, even-tempered",e:"Er wirkt immer sehr ausgeglichen.",t:"He always seems very balanced."},
+{w:"Beharrlichkeit",p:"buh-HAR-likh-kyt",m:"Persistence",e:"Ihre Beharrlichkeit zahlte sich aus.",t:"Her persistence paid off."},
+{w:"Eindrucksvoll",p:"YN-drooks-fol",m:"Impressive, striking",e:"Die Präsentation war eindrucksvoll.",t:"The presentation was impressive."},
+{w:"Einfühlsam",p:"YN-fuel-zam",m:"Empathetic, sensitive",e:"Sie ist eine sehr einfühlsame Zuhörerin.",t:"She is a very empathetic listener."},
+{w:"Fundiert",p:"fun-DEERT",m:"Well-founded, solid",e:"Seine Argumentation war gut fundiert.",t:"His argument was well-founded."},
+{w:"Kompromissbereit",p:"kom-pro-MIS-buh-ryt",m:"Willing to compromise",e:"Beide Seiten waren kompromissbereit.",t:"Both sides were willing to compromise."},
+{w:"Nachweisbar",p:"NAKH-vys-bar",m:"Provable, demonstrable",e:"Der Effekt ist wissenschaftlich nachweisbar.",t:"The effect is scientifically provable."},
+{w:"Sachlich",p:"ZAKH-likh",m:"Objective, factual",e:"Bitte bleiben wir sachlich.",t:"Let's stay objective, please."},
+{w:"Unbekümmert",p:"un-buh-KUEM-ert",m:"Carefree, unconcerned",e:"Er wirkte trotz allem unbekümmert.",t:"He seemed carefree despite everything."},
+{w:"Unverwechselbar",p:"un-fer-VEKH-zel-bar",m:"Unmistakable, distinctive",e:"Ihr Stil ist unverwechselbar.",t:"Her style is distinctive."},
+{w:"Zuträglich",p:"TSOO-treg-likh",m:"Beneficial, conducive",e:"Frisches Obst ist der Gesundheit zuträglich.",t:"Fresh fruit is beneficial to health."}
+]
+};
+
+const GOAL_DAYS = 100;
+const META_KEY = "lexicon-meta-v2";
+const STATUS_KEY = "lexicon-statuses-v2";
+
+let state = { meta: null, statuses: {}, tab: "today", loaded: false,
+  fc: { lang: "all", deck: [], idx: 0, flipped: false },
+  repo: { lang: "all", q: "" } };
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function keyFor(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function todayKey(){ return keyFor(new Date()); }
+function dateFromKey(k){ const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); }
+function daysBetween(k1,k2){ const a=dateFromKey(k1), b=dateFromKey(k2); return Math.round((b-a)/86400000); }
+
+function loadState(){
+  try {
+    const rawMeta = localStorage.getItem(META_KEY);
+    state.meta = rawMeta ? JSON.parse(rawMeta) : { startDate: todayKey(), activeDates: [] };
+  } catch(e) { state.meta = { startDate: todayKey(), activeDates: [] }; }
+  try {
+    const rawStatus = localStorage.getItem(STATUS_KEY);
+    state.statuses = rawStatus ? JSON.parse(rawStatus) : {};
+  } catch(e) { state.statuses = {}; }
+  if (!localStorage.getItem(META_KEY)) saveMeta();
+  state.loaded = true;
+}
+function saveMeta(){ try { localStorage.setItem(META_KEY, JSON.stringify(state.meta)); } catch(e) {} }
+function saveStatuses(){ try { localStorage.setItem(STATUS_KEY, JSON.stringify(state.statuses)); } catch(e) {} }
+
+function currentDay(){
+  const d = daysBetween(state.meta.startDate, todayKey()) + 1;
+  return Math.max(1, Math.min(GOAL_DAYS, d));
+}
+
+function calcStreak(){
+  const set = new Set(state.meta.activeDates);
+  let cursor = new Date();
+  let ck = todayKey();
+  if (!set.has(ck)) {
+    cursor.setDate(cursor.getDate()-1);
+    ck = keyFor(cursor);
+    if (!set.has(ck)) return 0;
+  }
+  let s = 0;
+  while (set.has(ck)) {
+    s++;
+    cursor.setDate(cursor.getDate()-1);
+    ck = keyFor(cursor);
+  }
+  return s;
+}
+
+function wordIndicesForDay(day, bankLen){
+  const start = ((day-1)*5) % bankLen;
+  return [0,1,2,3,4].map(i => (start+i) % bankLen);
+}
+function wordId(lang, idx){ return lang+"-"+idx; }
+function getWord(lang, idx){ return BANKS[lang][idx]; }
+
+function markWord(lang, idx){
+  const id = wordId(lang, idx);
+  state.statuses[id] = { lang: lang, idx: idx, dateMarked: todayKey(),
+    reviews: (state.statuses[id] && state.statuses[id].reviews) || 0,
+    lastReview: (state.statuses[id] && state.statuses[id].lastReview) || null };
+  if (!state.meta.activeDates.includes(todayKey())) state.meta.activeDates.push(todayKey());
+  saveStatuses();
+  saveMeta();
+  render();
+}
+
+function allStatusEntries(){ return Object.values(state.statuses); }
+
+function counts(){
+  const entries = allStatusEntries();
+  const out = { total: entries.length, byLang: { en:0, hi:0, bn:0, de:0 } };
+  entries.forEach(e => { out.byLang[e.lang]++; });
+  return out;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function render(){
+  if (!state.loaded) return;
+  const app = document.getElementById("lexApp");
+  const day = currentDay();
+  const streak = calcStreak();
+
+  let html = "";
+  html += `<div class="lex-header">
+    <div>
+      <div class="lex-title">WordQuest</div>
+      <div class="lex-subtitle">A 100-day word collection · EN · HI · BN · DE</div>
+    </div>
+    <div class="lex-daybadge">
+      <div class="num lex-mono">${pad(day)}<span style="color:var(--text-muted);font-size:16px;"> / ${GOAL_DAYS}</span></div>
+      <div class="lbl">Day of the trail</div>
+      <div class="lex-streak">🔥 <b>${streak}</b> day streak</div>
+    </div>
+  </div>`;
+
+  html += `<div class="lex-nav">
+    ${navBtn("today","Today")}
+    ${navBtn("repo","Repository")}
+    ${navBtn("flash","Flashcards")}
+    ${navBtn("journey","Journey")}
+  </div>`;
+
+  html += `<div id="lexBody">`;
+  if (state.tab === "today") html += renderToday(day);
+  else if (state.tab === "repo") html += renderRepo();
+  else if (state.tab === "flash") html += renderFlash();
+  else if (state.tab === "journey") html += renderJourney(day, streak);
+  html += `</div>`;
+
+  app.innerHTML = html;
+  attachHandlers();
+}
+
+function navBtn(id, label){
+  return `<button class="lex-navbtn ${state.tab===id?"active":""}" data-nav="${id}">${label}</button>`;
+}
+
+function renderToday(day){
+  let html = "";
+  Object.keys(LANGS).forEach(lang => {
+    const bank = BANKS[lang];
+    const idxs = wordIndicesForDay(day, bank.length);
+    html += `<div class="lex-langsection">
+      <div class="lex-langhead">
+        <div class="lex-langdot" style="background:${LANGS[lang].color}"></div>
+        <div class="lex-langname">${LANGS[lang].label}</div>
+        <div class="lex-langcount lex-mono">5 words today</div>
+      </div>`;
+    idxs.forEach(idx => {
+      const w = getWord(lang, idx);
+      const id = wordId(lang, idx);
+      const status = state.statuses[id];
+      html += `<div class="lex-card" style="border-left-color:${LANGS[lang].color}">`;
+      if (status) html += `<div class="lex-stamp">✓ Learnt</div>`;
+      html += `<span class="word">${escapeHtml(w.w)}</span><span class="pron">/${escapeHtml(w.p)}/</span>
+        <div class="meaning">${escapeHtml(w.m)}</div>
+        <div class="example">"${escapeHtml(w.e)}"${w.t ? `<div class="translation">${escapeHtml(w.t)}</div>`:""}</div>`;
+      if (!status) {
+        html += `<div class="actions">
+          <button class="lex-btn solid" data-mark="1" data-lang="${lang}" data-idx="${idx}">Mark as learnt ✓</button>
+        </div>`;
+      }
+      html += `</div>`;
+    });
+    html += `</div>`;
+  });
+  return html;
+}
+
+function renderRepo(){
+  const entries = allStatusEntries().sort((a,b) => (b.dateMarked||"").localeCompare(a.dateMarked||""));
+  if (entries.length === 0) {
+    return `<div class="lex-empty"><div class="big">Your collection is empty</div>Mark a few words in Today to start building your archive.</div>`;
+  }
+  const f = state.repo;
+  let html = `<div class="lex-filters">
+    <select class="lex-select" id="repoLang">
+      <option value="all" ${f.lang==="all"?"selected":""}>All languages</option>
+      ${Object.keys(LANGS).map(l=>`<option value="${l}" ${f.lang===l?"selected":""}>${LANGS[l].label}</option>`).join("")}
+    </select>
+    <input class="lex-search" id="repoSearch" placeholder="Search word or meaning…" value="${escapeHtml(f.q)}" />
+  </div>`;
+
+  let filtered = entries.filter(e => {
+    if (f.lang !== "all" && e.lang !== f.lang) return false;
+    if (f.q) {
+      const w = getWord(e.lang, e.idx);
+      const hay = (w.w+" "+w.m).toLowerCase();
+      if (!hay.includes(f.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  html += `<div class="lex-mono" style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">${filtered.length} word${filtered.length===1?"":"s"} learnt</div>`;
+
+  if (filtered.length === 0) {
+    html += `<div class="lex-empty">No words match those filters.</div>`;
+  } else {
+    filtered.forEach(e => {
+      const w = getWord(e.lang, e.idx);
+      html += `<div class="lex-row">
+        <div class="tag" style="background:${LANGS[e.lang].color}"></div>
+        <div class="w">${escapeHtml(w.w)}</div>
+        <div class="m">${escapeHtml(w.m)}</div>
+      </div>`;
+    });
+  }
+  return html;
+}
+
+function buildDeck(){
+  const f = state.fc;
+  let entries = allStatusEntries();
+  if (f.lang !== "all") entries = entries.filter(e => e.lang === f.lang);
+  for (let i = entries.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [entries[i],entries[j]] = [entries[j],entries[i]];
+  }
+  return entries;
+}
+
+function renderFlash(){
+  const total = allStatusEntries().length;
+  if (total === 0) {
+    return `<div class="lex-empty"><div class="big">No words to revise yet</div>Mark some words in Today first, then come back here to practice them.</div>`;
+  }
+  if (state.fc.deck.length === 0) state.fc.deck = buildDeck();
+  const f = state.fc;
+
+  let html = `<div class="lex-fcbar">
+    <div class="lex-filters" style="margin-bottom:0;">
+      <select class="lex-select" id="fcLang">
+        <option value="all" ${f.lang==="all"?"selected":""}>All languages</option>
+        ${Object.keys(LANGS).map(l=>`<option value="${l}" ${f.lang===l?"selected":""}>${LANGS[l].label}</option>`).join("")}
+      </select>
+    </div>
+    <div class="lex-fccount lex-mono">${f.deck.length ? (f.idx+1)+" / "+f.deck.length : "0 / 0"}</div>
+  </div>`;
+
+  if (f.deck.length === 0) {
+    html += `<div class="lex-empty">No cards match this filter yet.</div>`;
+    return html;
+  }
+
+  const entry = f.deck[f.idx];
+  const w = getWord(entry.lang, entry.idx);
+  html += `<div class="lex-fcstage">
+    <div class="lex-flashcard ${f.flipped?"flipped":""}" id="fcCard">
+      <div class="lex-flashcard-inner">
+        <div class="lex-face front">
+          <div class="lex-langdot" style="background:${LANGS[entry.lang].color};margin-bottom:14px;"></div>
+          <div class="word">${escapeHtml(w.w)}</div>
+          <div class="pron">/${escapeHtml(w.p)}/</div>
+          <div class="tap">Tap to reveal</div>
+        </div>
+        <div class="lex-face back">
+          <div class="meaning">${escapeHtml(w.m)}</div>
+          <div class="example">"${escapeHtml(w.e)}"</div>
+          ${w.t ? `<div class="translation">${escapeHtml(w.t)}</div>` : ""}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  if (f.flipped) {
+    html += `<div class="lex-fcactions">
+      <button class="lex-btn" data-fc="fuzzy">Still fuzzy</button>
+      <button class="lex-btn solid" data-fc="solid">Got it ✓</button>
+    </div>`;
+  }
+  html += `<div class="lex-navrow">
+    <button data-fc="prev">← Prev</button>
+    <button data-fc="shuffle">⟲ Reshuffle</button>
+    <button data-fc="next">Next →</button>
+  </div>`;
+  return html;
+}
+
+function renderJourney(day, streak){
+  const c = counts();
+  const daysLeft = GOAL_DAYS - day;
+  let html = `<div class="lex-stats">
+    <div class="lex-stat"><div class="n">${c.total}</div><div class="l">New words learnt</div></div>
+    <div class="lex-stat"><div class="n">${streak}</div><div class="l">Day streak</div></div>
+    <div class="lex-stat"><div class="n">${daysLeft}</div><div class="l">Days left in trail</div></div>
+    <div class="lex-stat"><div class="n">${Math.round((day/GOAL_DAYS)*100)}%</div><div class="l">Trail complete</div></div>
+  </div>`;
+
+  html += `<div class="lex-langbreak">`;
+  Object.keys(LANGS).forEach(l => {
+    html += `<div class="card" style="border-left-color:${LANGS[l].color}">
+      <div class="name">${LANGS[l].label}</div>
+      <div class="nums">${c.byLang[l]} words learnt</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="lex-journeytitle">The 100-day trail</div>
+    <div class="lex-journeysub">Gold = words marked that day · outline = a day passed with nothing marked</div>
+    <div class="lex-grid">`;
+  const activeSet = new Set(state.meta.activeDates);
+  for (let d=1; d<=GOAL_DAYS; d++) {
+    const dt = new Date(dateFromKey(state.meta.startDate));
+    dt.setDate(dt.getDate() + (d-1));
+    const dk = keyFor(dt);
+    let cls = "future";
+    if (d < day) cls = activeSet.has(dk) ? "done" : "missed";
+    else if (d === day) cls = activeSet.has(dk) ? "done today" : "today";
+    html += `<div class="lex-dot ${cls}" title="Day ${d}"></div>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="lex-reset"><button id="resetBtn">Start over / clear all progress</button></div>`;
+  return html;
+}
+
+function attachHandlers(){
+  document.querySelectorAll("[data-nav]").forEach(el => {
+    el.addEventListener("click", () => { state.tab = el.getAttribute("data-nav"); render(); });
+  });
+  document.querySelectorAll("[data-mark]").forEach(el => {
+    el.addEventListener("click", () => {
+      markWord(el.getAttribute("data-lang"), Number(el.getAttribute("data-idx")));
+    });
+  });
+
+  const repoLang = document.getElementById("repoLang");
+  if (repoLang) repoLang.addEventListener("change", e => { state.repo.lang = e.target.value; render(); });
+  const repoSearch = document.getElementById("repoSearch");
+  if (repoSearch) {
+    repoSearch.addEventListener("input", e => {
+      state.repo.q = e.target.value; render();
+      setTimeout(()=>{ const el=document.getElementById("repoSearch"); if(el){ el.focus(); el.selectionStart=el.selectionEnd=el.value.length; } },0);
+    });
+  }
+
+  const fcLang = document.getElementById("fcLang");
+  if (fcLang) fcLang.addEventListener("change", e => { state.fc.lang = e.target.value; state.fc.deck=[]; state.fc.idx=0; state.fc.flipped=false; render(); });
+
+  const fcCard = document.getElementById("fcCard");
+  if (fcCard) fcCard.addEventListener("click", () => { state.fc.flipped = !state.fc.flipped; render(); });
+
+  document.querySelectorAll("[data-fc]").forEach(el => {
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const action = el.getAttribute("data-fc");
+      const f = state.fc;
+      if (action === "prev") { f.idx = (f.idx-1+f.deck.length)%f.deck.length; f.flipped=false; }
+      else if (action === "next" || action === "solid" || action === "fuzzy") {
+        if (action !== "next") {
+          const entry = f.deck[f.idx];
+          const id = wordId(entry.lang, entry.idx);
+          if (state.statuses[id]) {
+            state.statuses[id].reviews = (state.statuses[id].reviews||0)+1;
+            state.statuses[id].lastReview = todayKey();
+            saveStatuses();
+          }
+        }
+        f.idx = (f.idx+1)%f.deck.length; f.flipped=false;
+      } else if (action === "shuffle") { f.deck = buildDeck(); f.idx=0; f.flipped=false; }
+      render();
+    });
+  });
+
+  const resetBtn = document.getElementById("resetBtn");
+  if (resetBtn) resetBtn.addEventListener("click", () => {
+    if (confirm("This clears every word you've marked and restarts your 100-day trail from Day 1. This can't be undone. Continue?")) {
+      state.meta = { startDate: todayKey(), activeDates: [] };
+      state.statuses = {};
+      saveMeta();
+      saveStatuses();
+      state.tab = "today";
+      render();
+    }
+  });
+}
+
+loadState();
+render();
+
+})();
+</script>
+</body>
+</html>
